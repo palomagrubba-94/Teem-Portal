@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teem Portal — Client Onboarding</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --teal:#0D7F7F;--tl:#E8F5F5;--tm:#C6E9E9;--td:#085F5F;
+  --dark:#0F172A;--slate:#334155;--gray:#6B7280;--gl:#F1F5F9;--gm:#E2E8F0;
+  --red:#991B1B;--rl:#FEE2E2;--amber:#92400E;--al:#FEF3C7;
+  --green:#14532D;--greenl:#DCFCE7;--greend:#16A34A;
+  --blue:#1E40AF;--bluel:#EFF6FF;
+  --white:#FFFFFF;
+  --sh:0 1px 3px rgba(0,0,0,.07);--shm:0 4px 12px rgba(0,0,0,.09);
+  --r:12px;--rs:8px;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:#EEF2F7;color:var(--dark);min-height:100vh;}
+
+/* Chrome */
+.chrome{background:var(--dark);padding:9px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:200;}
+.dots{display:flex;gap:6px;}
+.dots span{width:12px;height:12px;border-radius:50%;}
+.dots span:nth-child(1){background:#FF5F57;}
+.dots span:nth-child(2){background:#FFBD2E;}
+.dots span:nth-child(3){background:#28CA41;}
+.url{flex:1;background:rgba(255,255,255,.07);border-radius:6px;padding:5px 12px;color:rgba(255,255,255,.4);font-size:12px;font-family:'DM Mono',monospace;}
+.cbadge{font-size:11px;color:rgba(255,255,255,.28);font-weight:500;letter-spacing:.05em;text-transform:uppercase;}
+
+/* Shell */
+.shell{display:flex;min-height:calc(100vh - 41px);}
+
+/* Sidebar */
+.sidebar{width:232px;background:var(--white);border-right:1px solid var(--gm);flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:41px;height:calc(100vh - 41px);overflow-y:auto;}
+.sb-logo{padding:18px 20px 14px;border-bottom:1px solid var(--gm);}
+.sb-logo-name{font-size:17px;font-weight:700;color:var(--teal);letter-spacing:-.02em;}
+.sb-logo-sub{font-size:11px;color:var(--gray);margin-top:1px;}
+.sb-label{font-size:10px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.08em;padding:16px 20px 6px;}
+.si{padding:9px 20px;font-size:13px;font-weight:500;color:var(--slate);cursor:pointer;display:flex;align-items:center;gap:10px;border-left:3px solid transparent;transition:all .15s;text-decoration:none;}
+.si:hover{background:var(--gl);color:var(--dark);}
+.si.active{color:var(--teal);background:var(--tl);border-left-color:var(--teal);font-weight:600;}
+.si.done{color:var(--greend);}
+.si.dimmed{opacity:.5;}
+.s-icon{font-size:13px;width:16px;text-align:center;flex-shrink:0;}
+.sb-prog{padding:14px 20px;margin-top:auto;border-top:1px solid var(--gm);}
+.sp-label{display:flex;justify-content:space-between;font-size:11px;color:var(--gray);margin-bottom:5px;font-weight:500;}
+.sp-bar{height:5px;background:var(--gm);border-radius:99px;overflow:hidden;}
+.sp-fill{height:100%;background:var(--teal);border-radius:99px;transition:width .4s;}
+
+/* Main */
+.main{flex:1;padding:24px 28px;max-width:760px;}
+
+/* Value blob — sticky */
+.value-blob{background:var(--td);color:var(--white);border-radius:var(--r);padding:14px 18px;margin-bottom:20px;position:sticky;top:53px;z-index:100;display:flex;align-items:center;gap:14px;box-shadow:0 4px 16px rgba(8,95,95,.3);}
+.vb-icon{font-size:20px;flex-shrink:0;}
+.vb-text{font-size:12px;line-height:1.55;opacity:.92;}
+.vb-text strong{font-weight:600;opacity:1;}
+
+/* Milestone timeline */
+.milestones{background:var(--white);border:1px solid var(--gm);border-radius:var(--r);padding:16px 20px;margin-bottom:16px;box-shadow:var(--sh);}
+.ml-title{font-size:10px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px;}
+.ml-row{display:flex;align-items:flex-start;}
+.ml-step{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;position:relative;z-index:1;}
+.ml-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:2px solid var(--gm);background:var(--gl);color:var(--gray);}
+.ml-dot.done{background:var(--teal);color:var(--white);border-color:var(--teal);}
+.ml-dot.current{background:var(--white);color:var(--teal);border-color:var(--teal);box-shadow:0 0 0 3px var(--tl);}
+.ml-dot.pending{background:var(--al);color:var(--amber);border-color:#FCD34D;}
+.ml-label{font-size:10px;font-weight:600;color:var(--dark);text-align:center;line-height:1.3;}
+.ml-date{font-size:10px;font-weight:600;color:var(--teal);text-align:center;}
+.ml-cond{font-size:10px;color:var(--gray);text-align:center;font-style:italic;line-height:1.3;}
+.ml-sched{font-size:10px;color:var(--teal);font-weight:600;text-align:center;cursor:pointer;text-decoration:underline;}
+.ml-line{flex:1;height:2px;background:var(--gm);margin-top:-16px;z-index:0;}
+.ml-line.done{background:var(--teal);}
+
+/* Progress summary */
+.prog-row{display:flex;gap:10px;margin-bottom:16px;}
+.prog-card{background:var(--white);border:1px solid var(--gm);border-radius:var(--rs);padding:12px 16px;flex:1;box-shadow:var(--sh);display:flex;align-items:center;gap:12px;}
+.prog-val{font-size:22px;font-weight:700;color:var(--teal);}
+.prog-label{font-size:10px;color:var(--gray);font-weight:500;text-transform:uppercase;letter-spacing:.05em;}
+.prog-bar-wrap{flex:2;background:var(--white);border:1px solid var(--gm);border-radius:var(--rs);padding:12px 16px;box-shadow:var(--sh);}
+.pb-label{display:flex;justify-content:space-between;font-size:11px;color:var(--gray);margin-bottom:5px;}
+.pb{height:6px;background:var(--gm);border-radius:99px;overflow:hidden;}
+.pb-fill{height:100%;background:var(--teal);border-radius:99px;transition:width .5s;}
+
+/* Accordion step */
+.step{background:var(--white);border:1px solid var(--gm);border-radius:var(--r);margin-bottom:12px;overflow:hidden;box-shadow:var(--sh);transition:box-shadow .2s;}
+.step:hover{box-shadow:var(--shm);}
+.step.open{border-color:var(--teal);}
+.step-header{padding:16px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;user-select:none;}
+.step-icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;border:1.5px solid;}
+.si-teal{background:var(--tl);border-color:var(--tm);}
+.si-amber{background:var(--al);border-color:#FCD34D;}
+.si-green{background:var(--greenl);border-color:#86EFAC;}
+.si-gray{background:var(--gl);border-color:var(--gm);}
+.step-meta{flex:1;min-width:0;}
+.step-title{font-size:15px;font-weight:600;margin-bottom:2px;}
+.step-desc{font-size:12px;color:var(--gray);line-height:1.5;}
+.step-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;}
+.step-chevron{font-size:18px;color:var(--gray);transition:transform .25s;flex-shrink:0;}
+.step.open .step-chevron{transform:rotate(90deg);}
+.step-body{max-height:0;overflow:hidden;transition:max-height .4s ease;}
+.step.open .step-body{max-height:9999px;}
+.step-inner{padding:0 18px 20px;border-top:1px solid var(--gm);}
+
+/* Progress bar mini */
+.mini-prog{width:110px;}
+.mp-label{display:flex;justify-content:space-between;font-size:10px;color:var(--gray);margin-bottom:3px;}
+.mp-bar{height:4px;background:var(--gm);border-radius:99px;overflow:hidden;}
+.mp-fill{height:100%;background:var(--teal);border-radius:99px;}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;}
+.b-red{background:var(--rl);color:var(--red);}
+.b-amber{background:var(--al);color:var(--amber);}
+.b-green{background:var(--greenl);color:var(--greend);}
+.b-gray{background:var(--gl);color:var(--gray);border:1px solid var(--gm);}
+.b-teal{background:var(--tl);color:var(--teal);}
+.b-blue{background:var(--bluel);color:var(--blue);}
+
+/* Section divider */
+.divider{font-size:11px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--gm);padding-bottom:7px;margin:20px 0 14px;}
+
+/* Notes */
+.note{border-left:3px solid var(--teal);border-radius:0 var(--rs) var(--rs) 0;padding:9px 12px;font-size:12px;color:var(--slate);line-height:1.6;margin:8px 0;background:var(--tl);}
+.note strong{color:var(--td);}
+.note-amber{background:var(--al);border-left-color:#D97706;}
+.note-amber strong{color:var(--amber);}
+.note-blue{background:var(--bluel);border-left-color:var(--blue);}
+.note-blue strong{color:var(--blue);}
+
+/* Intro box */
+.intro{background:var(--tl);border:1px solid var(--tm);border-radius:var(--rs);margin-bottom:16px;overflow:hidden;}
+.intro-simple{padding:14px 16px;}
+.intro-title{font-size:13px;font-weight:700;color:var(--td);margin-bottom:4px;}
+.intro-text{font-size:12px;color:var(--slate);line-height:1.65;}
+
+/* Mountain card */
+.mountain-card{display:flex;align-items:stretch;border-radius:var(--rs);overflow:hidden;border:1px solid var(--tm);margin-bottom:16px;}
+.mc-left{background:var(--td);padding:20px 16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;width:110px;}
+.mc-right{padding:16px 18px;background:var(--tl);flex:1;}
+.mc-title{font-size:13px;font-weight:700;color:var(--td);margin-bottom:7px;}
+.mc-text{font-size:12px;color:var(--slate);line-height:1.65;}
+
+/* Form */
+label{font-size:12px;font-weight:500;color:var(--slate);display:block;margin-bottom:4px;}
+input[type=text],input[type=number],select{width:100%;padding:8px 11px;border:1px solid var(--gm);border-radius:var(--rs);font-family:inherit;font-size:13px;color:var(--dark);background:var(--white);outline:none;transition:border-color .15s;}
+input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--tl);}
+.fg{margin-bottom:14px;}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fhint{font-size:11px;color:var(--gray);margin-top:3px;line-height:1.4;}
+
+/* Tooltip */
+.tip{position:relative;display:inline-block;}
+.tip-icon{width:15px;height:15px;border-radius:50%;background:var(--gm);color:var(--gray);font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;vertical-align:middle;margin-left:3px;}
+.tip-box{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:var(--dark);color:var(--white);font-size:11px;line-height:1.5;padding:7px 10px;border-radius:7px;width:210px;z-index:50;display:none;box-shadow:0 8px 24px rgba(0,0,0,.2);}
+.tip:hover .tip-box{display:block;}
+.why{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--teal);font-weight:500;cursor:pointer;}
+.why:hover{text-decoration:underline;}
+
+/* Benchmark */
+.benchmark{background:var(--al);border:1px solid #FCD34D;border-radius:var(--rs);padding:11px 13px;margin-bottom:14px;}
+.bm-title{font-size:11px;font-weight:600;color:var(--amber);margin-bottom:4px;}
+.bm-vals{font-size:13px;color:var(--slate);line-height:1.7;}
+.bm-edit{font-size:11px;color:var(--teal);font-weight:500;cursor:pointer;margin-top:4px;display:inline-block;}
+
+/* Goal step */
+.goal-step{background:var(--white);border:1px solid var(--gm);border-radius:var(--rs);padding:13px;margin-bottom:8px;}
+.goal-step.active{border-color:var(--teal);box-shadow:0 0 0 3px var(--tl);}
+.gs-head{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.gs-num{width:20px;height:20px;border-radius:50%;background:var(--teal);color:var(--white);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.gs-title{font-size:13px;font-weight:600;}
+.gs-why{font-size:11px;color:var(--gray);line-height:1.55;margin-bottom:9px;font-style:italic;}
+.gs-why strong{font-style:normal;color:var(--slate);}
+.gs-row{display:flex;align-items:center;gap:8px;}
+.gs-prefix{font-size:12px;color:var(--gray);}
+
+/* Role card */
+.role-card{border:1px solid var(--gm);border-radius:var(--rs);padding:13px 15px;margin-bottom:10px;background:var(--white);}
+.role-card.hm{border-left:3px solid var(--blue);}
+.role-card.om{border-left:3px solid var(--teal);}
+.role-head{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.role-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.ri-blue{background:var(--bluel);border:1.5px solid #BFDBFE;}
+.ri-teal{background:var(--tl);border:1.5px solid var(--tm);}
+.role-name{font-size:13px;font-weight:600;}
+.role-badge{margin-left:auto;}
+.role-desc{font-size:12px;color:var(--slate);line-height:1.55;margin-bottom:8px;}
+.role-resp{font-size:11px;color:var(--gray);line-height:1.6;}
+.role-resp strong{color:var(--slate);font-weight:600;}
+
+/* Course card */
+.course{border:1px solid var(--gm);border-radius:var(--rs);margin-bottom:8px;overflow:hidden;background:var(--white);}
+.course-head{display:flex;align-items:center;gap:12px;padding:11px 13px;cursor:pointer;transition:background .15s;}
+.course-head:hover{background:var(--gl);}
+.ci{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.ci-teal{background:var(--tl);border:1.5px solid var(--tm);}
+.ci-green{background:var(--greenl);border:1.5px solid #86EFAC;}
+.ci-blue{background:var(--bluel);border:1.5px solid #BFDBFE;}
+.course-meta{flex:1;}
+.course-title{font-size:13px;font-weight:600;margin-bottom:1px;}
+.course-sub{font-size:11px;color:var(--gray);}
+.course-body{max-height:0;overflow:hidden;transition:max-height .3s ease;}
+.course-body.open{max-height:500px;}
+.course-inner{padding:0 13px 13px;}
+.vthumb{background:var(--dark);border-radius:var(--rs);height:120px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;}
+.vthumb::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(13,127,127,.3),rgba(0,0,0,.5));}
+.play{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:13px;position:relative;z-index:1;box-shadow:0 4px 14px rgba(0,0,0,.25);}
+.cw{background:var(--tl);border-radius:var(--rs);padding:9px 11px;margin-top:9px;}
+.cw-title{font-size:11px;font-weight:600;color:var(--td);margin-bottom:2px;}
+.cw-text{font-size:11px;color:var(--slate);line-height:1.55;}
+.cw-blue{background:var(--bluel);}
+.cw-title-blue{color:var(--blue);}
+
+/* Worksheet table */
+.ws-table{border:1px solid var(--gm);border-radius:var(--rs);overflow:hidden;margin-top:12px;}
+.ws-header{display:grid;grid-template-columns:1fr 120px 110px;background:var(--dark);padding:8px 13px;gap:10px;}
+.ws-hcell{font-size:11px;font-weight:600;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.06em;}
+.ws-row{display:grid;grid-template-columns:1fr 120px 110px;padding:9px 13px;gap:10px;align-items:center;border-top:1px solid var(--gm);}
+.ws-row:nth-child(even){background:var(--gl);}
+.ws-name{font-size:13px;font-weight:500;}
+.ws-sub{font-size:10px;color:var(--gray);margin-top:1px;}
+.ws-unit{font-size:12px;color:var(--gray);}
+
+/* Systems */
+.sys-group{margin-top:14px;}
+.sys-label{font-size:11px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;}
+.cb-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.cb-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--slate);cursor:pointer;}
+.cb-item input{accent-color:var(--teal);width:13px;height:13px;}
+
+/* Member row */
+.member-row{background:var(--gl);border:1px solid var(--gm);border-radius:var(--rs);padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+.mr-info{flex:1;}
+.mr-name{font-size:13px;font-weight:600;}
+.mr-meta{font-size:11px;color:var(--gray);margin-top:1px;}
+
+/* TM banner */
+.tm-banner{background:linear-gradient(135deg,var(--tl),#D1FAE5);border:1px solid var(--tm);border-radius:var(--rs);padding:13px 15px;margin-bottom:16px;display:flex;align-items:center;gap:12px;}
+.tm-av{width:38px;height:38px;border-radius:50%;background:var(--teal);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.tm-title{font-size:12px;font-weight:600;color:var(--td);}
+.tm-sub{font-size:11px;color:var(--slate);margin-top:2px;}
+.copy-field{display:flex;align-items:center;gap:8px;background:var(--white);border:1px solid var(--gm);border-radius:var(--rs);padding:6px 10px;margin-top:6px;cursor:pointer;transition:border-color .15s;}
+.copy-field:hover{border-color:var(--teal);}
+.copy-val{font-family:'DM Mono',monospace;font-size:12px;color:var(--teal);flex:1;}
+.copy-btn{font-size:11px;color:var(--gray);font-weight:500;background:var(--gl);padding:2px 8px;border-radius:5px;border:1px solid var(--gm);}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:all .15s;}
+.btn-primary{background:var(--teal);color:var(--white);}
+.btn-primary:hover{background:var(--td);transform:translateY(-1px);box-shadow:0 4px 12px rgba(13,127,127,.3);}
+.btn-secondary{background:var(--gl);color:var(--slate);border:1px solid var(--gm);}
+.btn-secondary:hover{background:var(--gm);}
+.btn-sm{padding:5px 11px;font-size:11px;}
+.complete-btn{width:100%;background:var(--teal);color:var(--white);border:none;border-radius:8px;padding:11px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .18s;margin-top:16px;}
+.complete-btn:hover{background:var(--td);box-shadow:0 4px 14px rgba(13,127,127,.35);}
+.complete-btn:disabled{background:var(--gm);color:var(--gray);cursor:not-allowed;box-shadow:none;}
+
+/* Done callout */
+.done-callout{background:var(--greenl);border:1px solid #86EFAC;border-radius:var(--rs);padding:9px 12px;margin-top:8px;}
+.dc-title{font-size:12px;font-weight:600;color:var(--green);margin-bottom:1px;}
+.dc-text{font-size:11px;color:var(--greend);line-height:1.5;}
+
+/* Overdue */
+.overdue{background:var(--rl);border:1px solid #FCA5A5;border-radius:var(--rs);padding:9px 12px;margin-top:8px;}
+.ov-text{font-size:12px;color:var(--red);line-height:1.5;}
+.ov-cta{font-size:11px;color:var(--red);font-weight:600;text-decoration:underline;cursor:pointer;display:block;margin-top:2px;}
+
+/* Final CTA */
+.final-cta{background:linear-gradient(135deg,var(--td),var(--teal));border-radius:var(--r);padding:24px;text-align:center;color:var(--white);margin-top:8px;}
+.fc-title{font-size:18px;font-weight:700;margin-bottom:6px;}
+.fc-text{font-size:13px;opacity:.82;margin-bottom:16px;line-height:1.55;}
+.fc-btn{background:var(--white);color:var(--teal);border:none;border-radius:8px;padding:11px 28px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .18s;}
+.fc-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,0,0,.2);}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:300;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-overlay.show{opacity:1;pointer-events:all;}
+.modal{background:var(--white);border-radius:var(--r);padding:22px;max-width:460px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.15);transform:scale(.96);transition:transform .2s;}
+.modal-overlay.show .modal{transform:scale(1);}
+.modal-title{font-size:15px;font-weight:700;margin-bottom:3px;}
+.modal-sub{font-size:12px;color:var(--gray);margin-bottom:14px;}
+.modal-close{float:right;cursor:pointer;font-size:16px;color:var(--gray);background:none;border:none;font-family:inherit;margin-top:-2px;}
+.mock-kpi{display:flex;gap:8px;flex-wrap:wrap;}
+.mock-kpi-item{flex:1;background:var(--gl);border-radius:8px;padding:9px 11px;border:1px solid var(--gm);min-width:80px;}
+.mock-kpi-val{font-size:16px;font-weight:700;color:var(--teal);}
+.mock-kpi-label{font-size:10px;color:var(--gray);margin-top:2px;line-height:1.3;}
+.mock-chart{display:flex;align-items:flex-end;gap:5px;height:52px;margin-top:10px;}
+.mock-bar{flex:1;border-radius:3px 3px 0 0;background:var(--tm);}
+.mock-bar.full{background:var(--teal);}
+</style>
+</head>
+<body>
+
+<!-- Chrome -->
+<div class="chrome">
+  <div class="dots"><span></span><span></span><span></span></div>
+  <div class="url">portal.hireteem.com/onboarding</div>
+  <div class="cbadge">Mockup · Proposed</div>
+</div>
+
+<div class="shell">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-name">Teem</div>
+      <div class="sb-logo-sub">Getting started</div>
+    </div>
+    <div class="sb-label">Your Setup</div>
+    <a class="si active" href="#overview"><span class="s-icon">🏠</span> Overview</a>
+    <a class="si done"   href="#practice-info"><span class="s-icon">✅</span> Practice Information</a>
+    <a class="si"        href="#interview-goals"><span class="s-icon">📋</span> Get Ready for Your Interview</a>
+    <a class="si dimmed" href="#tm-started"><span class="s-icon">🔒</span> Get Your TM Started</a>
+    <div class="sb-prog">
+      <div class="sp-label"><span>Your progress</span><span>33%</span></div>
+      <div class="sp-bar"><div class="sp-fill" style="width:33%"></div></div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Value Blob — sticky -->
+    <div class="value-blob">
+      <div class="vb-icon">🏔️</div>
+      <div class="vb-text"><strong>Your Portal is only as powerful as your setup.</strong> Each step here configures how your TM works, what they're trained on, and what your dashboard tracks — automatically, from day one. The more you put in, the more Teem delivers.</div>
+    </div>
+
+    <!-- Milestones -->
+    <div class="milestones" id="overview">
+      <div class="ml-title">Your Journey with Teem</div>
+      <div class="ml-row">
+        <div class="ml-step">
+          <div class="ml-dot done">✓</div>
+          <div class="ml-label">Contract<br>Signed</div>
+          <div class="ml-date">Apr 1</div>
+        </div>
+        <div class="ml-line done"></div>
+        <div class="ml-step">
+          <div class="ml-dot current">2</div>
+          <div class="ml-label">Welcome<br>Call</div>
+          <div class="ml-date">Apr 15</div>
+          <div class="ml-cond">Scheduled ✓</div>
+        </div>
+        <div class="ml-line"></div>
+        <div class="ml-step">
+          <div class="ml-dot pending">3</div>
+          <div class="ml-label">TM<br>Interview</div>
+          <div class="ml-cond">Scheduled during<br>your Welcome Call</div>
+        </div>
+        <div class="ml-line"></div>
+        <div class="ml-step">
+          <div class="ml-dot">4</div>
+          <div class="ml-label">TM<br>Start</div>
+          <div class="ml-cond">Confirmed after<br>candidate approval</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="prog-row">
+      <div class="prog-card">
+        <div><div class="prog-val">1/3</div><div class="prog-label">Steps done</div></div>
+      </div>
+      <div class="prog-bar-wrap">
+        <div class="pb-label"><span>Overall progress</span><span>33%</span></div>
+        <div class="pb"><div class="pb-fill" style="width:33%"></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         STEP 1 — PRACTICE INFORMATION
+    ══════════════════════════════════════════════════════════ -->
+    <div class="step" id="practice-info">
+      <div class="step-header" onclick="toggleStep('practice-info')">
+        <div class="step-icon si-green">✅</div>
+        <div class="step-meta">
+          <div class="step-title">Practice Information</div>
+          <div class="step-desc">Your practice profile, team structure, and TM preferences — the foundation everything else builds on.</div>
+        </div>
+        <div class="step-right">
+          <span class="badge b-green">✓ Complete</span>
+          <div class="mini-prog">
+            <div class="mp-label"><span>Complete</span><span>100%</span></div>
+            <div class="mp-bar"><div class="mp-fill" style="width:100%"></div></div>
+          </div>
+        </div>
+        <div class="step-chevron">›</div>
+      </div>
+      <div class="step-body">
+        <div class="step-inner">
+          <span class="badge b-green" style="margin-bottom:16px;display:inline-flex;">✓ Completed · Welcome Call Apr 15</span>
+
+          <!-- Team -->
+          <div class="divider">Your Team & Roles</div>
+          <p style="font-size:12px;color:var(--slate);margin-bottom:12px;line-height:1.6;">Add the people on your team and assign their role. Roles control what each person can see in the Portal and what they're responsible for during onboarding. <a class="why" onclick="openModal('modal-roles')">👁 Preview what each role sees</a></p>
+
+          <div class="role-card hm">
+            <div class="role-head">
+              <div class="role-icon ri-blue">👔</div>
+              <div class="role-name">Hiring Manager</div>
+              <span class="badge b-blue role-badge">Interview owner</span>
+            </div>
+            <div class="role-desc">Responsible for evaluating and selecting your Teem Member. Leads the interview process and makes the final hiring decision.</div>
+            <div class="role-resp"><strong>Onboarding responsibilities:</strong> Complete the interview preparation courses, review the candidate profile, and confirm the hire.</div>
+          </div>
+
+          <div class="role-card om">
+            <div class="role-head">
+              <div class="role-icon ri-teal">🏥</div>
+              <div class="role-name">Office Manager</div>
+              <span class="badge b-teal role-badge">TM day-to-day owner</span>
+            </div>
+            <div class="role-desc">Responsible for the TM's day-to-day integration into your practice. Manages their workflow, feedback, and performance tracking in the Portal.</div>
+            <div class="role-resp"><strong>Onboarding responsibilities:</strong> Complete the TM first day and integration courses, configure tech access, and set up the Portal for ongoing tracking.</div>
+          </div>
+
+          <div class="member-row" style="margin-top:14px;">
+            <div class="mr-info">
+              <div class="mr-name">Cory Pinegar <span class="badge b-gray" style="font-size:10px;margin-left:6px;">Owner</span></div>
+              <div class="mr-meta">cory@pinegar.com</div>
+            </div>
+            <span class="badge b-green">✓ Active</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" style="margin-bottom:18px;">+ Add team member</button>
+
+          <!-- Locations -->
+          <div class="divider">Your Location(s)</div>
+          <p style="font-size:12px;color:var(--slate);margin-bottom:10px;line-height:1.6;">Add the locations where your TM will work. We use this to set the right timezone and pre-fill industry benchmarks for your goals.
+            <span class="tip"><span class="tip-icon">?</span><span class="tip-box">Only include sites covered by your contracted Teem Members.</span></span>
+          </p>
+          <div class="member-row">
+            <div class="mr-info">
+              <div class="mr-name">Pinegar — Main Office <span class="badge b-teal" style="font-size:10px;margin-left:6px;">Main</span></div>
+              <div class="mr-meta">3935 Tampa Rd, Suite 4 · Oldsmar, FL · Eastern (GMT-5)</div>
+            </div>
+          </div>
+
+          <!-- Availability -->
+          <div class="divider">Teem Member Schedule</div>
+          <p style="font-size:12px;color:var(--slate);margin-bottom:10px;line-height:1.6;">Your preferred availability helps us find a TM whose hours align with your practice.</p>
+          <div style="background:var(--tl);border:1px solid var(--tm);border-radius:var(--rs);padding:10px 12px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <div style="font-size:13px;font-weight:600;color:var(--td);">TM 01 · Backoffice · Mon–Fri 8:30–5:30 ET</div>
+            <span class="badge b-green">✓ Done</span>
+          </div>
+
+          <!-- Tasks -->
+          <div class="divider">What Your TM Will Handle</div>
+          <p style="font-size:12px;color:var(--slate);margin-bottom:4px;line-height:1.6;">Select the tasks your TM will take off your plate.</p>
+          <div class="note"><strong>Heads up:</strong> Tasks you select here pre-configure your goals and automatically set up your TM's Teem University training plan — no extra steps needed.</div>
+          <div class="cb-grid" style="margin-top:12px;">
+            <label class="cb-item"><input type="checkbox" checked> Inbound Communications</label>
+            <label class="cb-item"><input type="checkbox" checked> Scribing</label>
+            <label class="cb-item"><input type="checkbox" checked> Outbound Communications</label>
+            <label class="cb-item"><input type="checkbox"> RCM Claims</label>
+            <label class="cb-item"><input type="checkbox" checked> Insurance Verifications</label>
+            <label class="cb-item"><input type="checkbox"> Other</label>
+          </div>
+
+          <!-- Worksheet -->
+          <div class="divider">Teem Member Worksheet</div>
+          <p style="font-size:12px;color:var(--slate);margin-bottom:10px;line-height:1.6;">Set a weekly target for each task. These become your Portal goals and help Teem track performance from day one.</p>
+          <div class="ws-table">
+            <div class="ws-header">
+              <div class="ws-hcell">Task</div>
+              <div class="ws-hcell">Weekly target</div>
+              <div class="ws-hcell">Unit</div>
+            </div>
+            <div class="ws-row">
+              <div><div class="ws-name">Inbound Communications</div><div class="ws-sub">Calls and messages received</div></div>
+              <input type="number" placeholder="e.g. 120" style="padding:6px 10px;font-size:13px;">
+              <div class="ws-unit">contacts / wk</div>
+            </div>
+            <div class="ws-row">
+              <div><div class="ws-name">Outbound Communications</div><div class="ws-sub">Recalls, confirmations, follow-ups</div></div>
+              <input type="number" placeholder="e.g. 80" style="padding:6px 10px;font-size:13px;">
+              <div class="ws-unit">contacts / wk</div>
+            </div>
+            <div class="ws-row">
+              <div><div class="ws-name">Insurance Verifications</div><div class="ws-sub">Completed before appointments</div></div>
+              <input type="number" placeholder="e.g. 60" style="padding:6px 10px;font-size:13px;">
+              <div class="ws-unit">verifications / wk</div>
+            </div>
+            <div class="ws-row">
+              <div><div class="ws-name">Scribing</div><div class="ws-sub">Clinical notes per provider</div></div>
+              <input type="number" placeholder="e.g. 40" style="padding:6px 10px;font-size:13px;">
+              <div class="ws-unit">notes / wk</div>
+            </div>
+          </div>
+
+          <!-- Systems -->
+          <div class="divider">Your Systems & Software</div>
+          <p style="font-size:12px;color:var(--slate);margin-bottom:4px;line-height:1.6;">Select the platforms your practice uses. We'll pre-load your tech setup guide with only the steps that apply to you.</p>
+          <div class="note"><strong>Why this helps:</strong> The more accurate this is, the faster we prepare your TM. No back-and-forth needed.</div>
+
+          <div class="sys-group">
+            <div class="sys-label">Practice Management</div>
+            <div class="cb-grid">
+              <label class="cb-item"><input type="checkbox" checked> OD Link</label>
+              <label class="cb-item"><input type="checkbox"> Compulink</label>
+              <label class="cb-item"><input type="checkbox"> Eyefinity</label>
+              <label class="cb-item"><input type="checkbox"> RevolutionEHR</label>
+              <label class="cb-item"><input type="checkbox"> Shepherd</label>
+              <label class="cb-item"><input type="checkbox"> Crystal</label>
+              <label class="cb-item"><input type="checkbox"> Officemate</label>
+              <label class="cb-item"><input type="checkbox"> Other</label>
+            </div>
+          </div>
+          <div class="sys-group">
+            <div class="sys-label">Patient Communication</div>
+            <div class="cb-grid">
+              <label class="cb-item"><input type="checkbox" checked> Weave</label>
+              <label class="cb-item"><input type="checkbox"> Aloware</label>
+              <label class="cb-item"><input type="checkbox"> Mango Voice</label>
+              <label class="cb-item"><input type="checkbox"> SolutionReach</label>
+              <label class="cb-item"><input type="checkbox"> OpenPhone</label>
+              <label class="cb-item"><input type="checkbox"> DemandForce</label>
+              <label class="cb-item"><input type="checkbox"> RevenueWell</label>
+              <label class="cb-item"><input type="checkbox"> Other</label>
+            </div>
+          </div>
+          <div class="sys-group">
+            <div class="sys-label">Additional Software</div>
+            <div class="cb-grid">
+              <label class="cb-item"><input type="checkbox"> Zendesk</label>
+              <label class="cb-item"><input type="checkbox"> Pulse</label>
+              <label class="cb-item"><input type="checkbox"> Synergy</label>
+              <label class="cb-item"><input type="checkbox"> Pineapple</label>
+              <label class="cb-item"><input type="checkbox"> Other</label>
+            </div>
+          </div>
+
+          <div class="done-callout" style="margin-top:18px;">
+            <div class="dc-title">✅ Your practice is configured.</div>
+            <div class="dc-text">Your TM will be matched to your profile and their training plan is already being prepared in Teem University — based on the tasks you selected.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         STEP 2 — GET READY FOR YOUR INTERVIEW
+    ══════════════════════════════════════════════════════════ -->
+    <div class="step" id="interview-goals">
+      <div class="step-header" onclick="toggleStep('interview-goals')">
+        <div class="step-icon si-amber">📋</div>
+        <div class="step-meta">
+          <div class="step-title">Get Ready for Your Interview</div>
+          <div class="step-desc">Prepare to evaluate your TM candidate and set the goals that will run your Portal from day one.</div>
+        </div>
+        <div class="step-right">
+          <span class="badge b-amber">⏰ Before Interview date</span>
+          <div class="mini-prog">
+            <div class="mp-label"><span>In progress</span><span>20%</span></div>
+            <div class="mp-bar"><div class="mp-fill" style="width:20%"></div></div>
+          </div>
+        </div>
+        <div class="step-chevron">›</div>
+      </div>
+      <div class="step-body">
+        <div class="step-inner">
+          <span class="badge b-amber" style="margin-bottom:16px;display:inline-flex;">⏰ Complete before your Interview date — scheduled during Welcome Call</span>
+
+          <!-- Interview prep courses -->
+          <div class="divider">
+            📋 Interview Preparation
+            <span class="badge b-blue" style="margin-left:8px;font-size:10px;">Hiring Manager</span>
+          </div>
+          <p style="font-size:12px;color:var(--slate);margin-bottom:10px;line-height:1.6;">Short resources to help your Hiring Manager walk into the interview confident and prepared. Takes less than 15 minutes total.</p>
+
+          <!-- Course 1 done -->
+          <div class="course">
+            <div class="course-head" onclick="toggleCourse('c1')">
+              <div class="ci ci-green">✅</div>
+              <div class="course-meta">
+                <div class="course-title">How to Integrate a Virtual Assistant <span class="badge b-blue" style="font-size:10px;margin-left:6px;">Hiring Manager</span></div>
+                <div class="course-sub">How your TM fits into your day-to-day · 4:32 min · <span style="color:var(--greend);font-weight:500;">Watched</span></div>
+              </div>
+              <span style="color:var(--gray);font-size:16px;transition:transform .2s;" id="c1-ch">›</span>
+            </div>
+            <div class="course-body" id="c1">
+              <div class="course-inner">
+                <div class="vthumb"><div class="play">▶</div></div>
+                <div class="cw"><div class="cw-title">What you learned</div><div class="cw-text">How a TM plugs into your existing workflow, what the first two weeks look like, and how the Portal keeps your team aligned.</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Course 2 -->
+          <div class="course">
+            <div class="course-head" onclick="toggleCourse('c2')">
+              <div class="ci ci-blue">🎬</div>
+              <div class="course-meta">
+                <div class="course-title">How to Evaluate a Teem Member Candidate <span class="badge b-blue" style="font-size:10px;margin-left:6px;">Hiring Manager</span></div>
+                <div class="course-sub">What to look for, what questions to ask · 5:10 min</div>
+              </div>
+              <span style="color:var(--gray);font-size:16px;transition:transform .2s;" id="c2-ch">›</span>
+            </div>
+            <div class="course-body" id="c2">
+              <div class="course-inner">
+                <div class="vthumb"><div class="play">▶</div></div>
+                <div class="cw cw-blue"><div class="cw-title cw-title-blue">What you'll learn</div><div class="cw-text">How to read communication style and remote work readiness, what a strong backoffice candidate looks like, and what questions reveal the most.</div></div>
+                <div style="margin-top:9px;"><button class="btn btn-primary btn-sm">▶ Watch · 5 min</button></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interview guide -->
+          <div class="course">
+            <div class="course-head" onclick="toggleCourse('c3')">
+              <div class="ci ci-blue">📄</div>
+              <div class="course-meta">
+                <div class="course-title">Interview Question Guide — Backoffice <span class="badge b-blue" style="font-size:10px;margin-left:6px;">Hiring Manager</span></div>
+                <div class="course-sub">Questions tailored to Pinegar's practice type · 5 min read</div>
+              </div>
+              <span style="color:var(--gray);font-size:16px;transition:transform .2s;" id="c3-ch">›</span>
+            </div>
+            <div class="course-body" id="c3">
+              <div class="course-inner">
+                <div style="background:var(--gl);border:1px solid var(--gm);border-radius:var(--rs);padding:12px;font-size:12px;color:var(--slate);line-height:1.75;">
+                  <strong style="color:var(--dark);">Skills & experience</strong><br>
+                  "Walk me through how you handle insurance verification from start to finish."<br>
+                  "Have you worked remotely in a healthcare backoffice role before?"<br><br>
+                  <strong style="color:var(--dark);">How they work</strong><br>
+                  "How do you stay organized when you have multiple urgent things at once?"<br>
+                  "Tell me about a time something went wrong — how did you handle it?"<br><br>
+                  <strong style="color:var(--dark);">Remote readiness</strong><br>
+                  "Walk me through your remote workspace and setup."
+                </div>
+                <button class="btn btn-secondary btn-sm" style="margin-top:9px;">📥 Download full guide</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Goals -->
+          <div class="divider" style="margin-top:24px;">
+            ⭐ Set Your Goals
+            <span class="badge b-teal" style="margin-left:8px;font-size:10px;">Office Manager</span>
+          </div>
+
+          <!-- Mountain card -->
+          <div class="mountain-card">
+            <div class="mc-left">
+              <svg viewBox="0 0 80 70" width="76" height="66" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="8" r="1" fill="rgba(255,255,255,.4)"/>
+                <circle cx="28" cy="5" r="1" fill="rgba(255,255,255,.4)"/>
+                <circle cx="55" cy="7" r="1" fill="rgba(255,255,255,.4)"/>
+                <circle cx="70" cy="4" r="1" fill="rgba(255,255,255,.3)"/>
+                <path d="M30 55 L50 18 L70 55 Z" fill="rgba(255,255,255,.1)"/>
+                <path d="M0 62 L32 14 L64 62 Z" fill="rgba(255,255,255,.2)"/>
+                <path d="M32 14 L24 32 L32 28 L40 32 Z" fill="rgba(255,255,255,.5)"/>
+                <path d="M8 60 Q18 50 24 40 Q28 34 32 28" stroke="rgba(255,255,255,.7)" stroke-width="1.5" fill="none" stroke-dasharray="3 2" stroke-linecap="round"/>
+                <circle cx="32" cy="14" r="3.5" fill="white" opacity=".95"/>
+                <line x1="32" y1="10" x2="32" y2="6" stroke="white" stroke-width="1.2" opacity=".9"/>
+                <path d="M32 6 L36 8 L32 10 Z" fill="rgba(255,200,50,.9)"/>
+                <line x1="0" y1="62" x2="80" y2="62" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
+                <circle cx="16" cy="53" r="3" fill="rgba(255,255,255,.85)"/>
+              </svg>
+            </div>
+            <div class="mc-right">
+              <div class="mc-title">Clear goals turn a good hire into a great one</div>
+              <div class="mc-text">If you're sending someone up a mountain, they need to know which peak, what time to reach the top, and where to meet when they get there. Without that, they're just hiking.<br><br>The same goes for your TM. The numbers you set here are that conversation — captured once, tracked automatically.</div>
+              <div style="margin-top:10px;">
+                <button onclick="openModal('modal-goals')" style="background:var(--teal);color:var(--white);border:none;border-radius:7px;padding:6px 13px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;" onmouseover="this.style.background='var(--td)'" onmouseout="this.style.background='var(--teal)'">👁 See how goals look in your Portal</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Benchmarks -->
+          <div class="benchmark">
+            <div class="bm-title">📍 Pre-filled based on Optometry practices in Florida</div>
+            <div class="bm-vals">New Patient Revenue: <strong>$350</strong> · Existing Patient: <strong>$250</strong><br>No-show Rate: <strong>15%</strong> · Collection Rate: <strong>95%</strong></div>
+            <span class="bm-edit" onclick="toggleBench()">✏️ Edit to match your practice</span>
+          </div>
+          <div id="bench-form" style="display:none;margin-bottom:14px;">
+            <div class="fr">
+              <div class="fg"><label>New Patient Revenue ($)</label><input type="number" value="350"></div>
+              <div class="fg"><label>Existing Patient Revenue ($)</label><input type="number" value="250"></div>
+            </div>
+            <div class="fr">
+              <div class="fg"><label>Avg no-show rate (%)</label><input type="number" value="15"><div class="fhint">% of appointments where patient doesn't show up</div></div>
+              <div class="fg"><label>Avg collection rate (%)</label><input type="number" value="95"><div class="fhint">Total collected ÷ total billed × 100</div></div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="document.getElementById('bench-form').style.display='none'">Save</button>
+          </div>
+
+          <p style="font-size:12px;color:var(--slate);margin-bottom:14px;line-height:1.6;">Based on the tasks you selected, set a weekly target for each area. Your TM sees these from day one — and your Portal tracks them automatically.
+            <span class="tip"><span class="tip-icon">?</span><span class="tip-box">Only tasks you selected in Practice Information appear here.</span></span>
+          </p>
+
+          <div class="goal-step active">
+            <div class="gs-head"><div class="gs-num">1</div><div class="gs-title">Inbound Communications</div><span class="badge b-teal" style="font-size:10px;margin-left:auto;">Office Manager</span></div>
+            <div class="gs-why"><strong>What this tracks:</strong> How many inbound calls and messages your TM handles each week. A clear target means patients get responses faster — and your TM knows exactly what's expected.</div>
+            <div class="gs-row"><span class="gs-prefix">Target per week:</span><input type="number" style="width:100px;" placeholder="e.g. 120"><span class="gs-prefix" style="font-size:11px;">contacts</span></div>
+          </div>
+          <div class="goal-step">
+            <div class="gs-head"><div class="gs-num">2</div><div class="gs-title">Outbound Communications</div><span class="badge b-teal" style="font-size:10px;margin-left:auto;">Office Manager</span></div>
+            <div class="gs-why"><strong>What this tracks:</strong> Recalls, confirmations, and follow-ups. A consistent outbound volume keeps your schedule full and your no-show rate down.</div>
+            <div class="gs-row"><span class="gs-prefix">Target per week:</span><input type="number" style="width:100px;" placeholder="e.g. 80"><span class="gs-prefix" style="font-size:11px;">contacts</span></div>
+          </div>
+          <div class="goal-step">
+            <div class="gs-head"><div class="gs-num">3</div><div class="gs-title">Insurance Verifications</div><span class="badge b-teal" style="font-size:10px;margin-left:auto;">Office Manager</span></div>
+            <div class="gs-why"><strong>What this tracks:</strong> Verifications completed before appointments — fewer claim rejections, higher collection rate.</div>
+            <div class="gs-row"><span class="gs-prefix">Target per week:</span><input type="number" style="width:100px;" placeholder="e.g. 60"><span class="gs-prefix" style="font-size:11px;">verifications</span></div>
+          </div>
+
+          <button class="complete-btn" onclick="completeStep('interview-goals')">Save & Mark as Complete →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         STEP 3 — GET YOUR TM STARTED
+    ══════════════════════════════════════════════════════════ -->
+    <div class="step" id="tm-started">
+      <div class="step-header" onclick="toggleStep('tm-started')">
+        <div class="step-icon si-gray">🔒</div>
+        <div class="step-meta">
+          <div class="step-title" style="color:var(--gray);">Get Your TM Started</div>
+          <div class="step-desc">System access, preparation resources, and everything you need to lead a strong first week.</div>
+        </div>
+        <div class="step-right">
+          <span class="badge b-gray">🔒 Unlocks when TM is assigned</span>
+        </div>
+        <div class="step-chevron">›</div>
+      </div>
+      <div class="step-body">
+        <div class="step-inner">
+          <div class="note note-amber" style="margin-bottom:16px;"><strong>This step unlocks once your TM is confirmed.</strong> You'll get a notification as soon as a candidate is assigned. Everything below will be pre-filled with their details — just follow the guide.</div>
+
+          <!-- TM Banner (pre-filled from Deel) -->
+          <div class="divider">⚙️ System Access
+            <span class="badge b-teal" style="margin-left:8px;font-size:10px;">Office Manager</span>
+          </div>
+          <div class="tm-banner">
+            <div class="tm-av">PG</div>
+            <div style="flex:1;">
+              <div class="tm-title">You're setting up access for Paloma Grubba · Backoffice Specialist</div>
+              <div class="tm-sub">Details pulled automatically from your contract. Copy and paste into each system:</div>
+              <div class="copy-field" onclick="copyText('paloma.grubba@teemmember.com', this)">
+                <span class="copy-val">paloma.grubba@teemmember.com</span>
+                <span class="copy-btn">📋 Copy</span>
+              </div>
+              <div class="copy-field" onclick="copyText('Paloma Grubba', this)">
+                <span class="copy-val">Paloma Grubba</span>
+                <span class="copy-btn">📋 Copy</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="note"><strong>Good news:</strong> We only included the systems Pinegar uses. Follow the short guide below — it takes about 15 minutes and you only need to do it once.</div>
+
+          <!-- Setup guide video -->
+          <div class="course" style="margin-top:14px;">
+            <div class="course-head" onclick="toggleCourse('ts1')">
+              <div class="ci ci-teal">🎬</div>
+              <div class="course-meta">
+                <div class="course-title">How to Set Up System Access for Your TM</div>
+                <div class="course-sub">Step-by-step walkthrough for OD Link, Weave & Remote Access · 4:32 min</div>
+              </div>
+              <span style="color:var(--gray);font-size:16px;transition:transform .2s;" id="ts1-ch">›</span>
+            </div>
+            <div class="course-body" id="ts1">
+              <div class="course-inner">
+                <div class="vthumb"><div class="play">▶</div></div>
+                <div class="cw">
+                  <div class="cw-title">What this covers</div>
+                  <div class="cw-text">How to create a user account in OD Link, configure Weave for your TM's schedule, and set up remote access — using Paloma's name and email. Includes a quick test checklist at the end to confirm everything is working before day one.</div>
+                </div>
+                <div style="margin-top:9px;display:flex;gap:8px;align-items:center;">
+                  <button class="btn btn-primary btn-sm">▶ Watch guide · 4 min</button>
+                  <button class="btn btn-secondary btn-sm">📄 Written guide</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TM First day courses -->
+          <div class="divider" style="margin-top:22px;">🏁 Before Your TM's First Day
+            <span class="badge b-teal" style="margin-left:8px;font-size:10px;">Office Manager</span>
+          </div>
+          <p style="font-size:12px;color:var(--slate);margin-bottom:12px;line-height:1.6;">Resources to help your Office Manager lead a strong first week — so Paloma can hit the ground running from day one.</p>
+
+          <div class="course">
+            <div class="course-head" onclick="toggleCourse('ts2')">
+              <div class="ci ci-teal">🖥</div>
+              <div class="course-meta">
+                <div class="course-title">Portal Overview — Get the Most Out of Teem <span class="badge b-teal" style="font-size:10px;margin-left:6px;">Office Manager</span></div>
+                <div class="course-sub">Your dashboard, TM tracking, and Impact Report · 6:39 min</div>
+              </div>
+              <span style="color:var(--gray);font-size:16px;transition:transform .2s;" id="ts2-ch">›</span>
+            </div>
+            <div class="course-body" id="ts2">
+              <div class="course-inner">
+                <div class="vthumb"><div class="play">▶</div></div>
+                <div class="cw"><div class="cw-title">What you'll learn</div><div class="cw-text">How to read your weekly dashboard, what each metric means, how to track Paloma's progress against the goals you set, and how to read your monthly Impact Report.</div></div>
+                <div style="margin-top:9px;"><button class="btn btn-primary btn-sm">▶ Watch · 6 min</button></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="course">
+            <div class="course-head" onclick="toggleCourse('ts3')">
+              <div class="ci ci-teal">📅</div>
+              <div class="course-meta">
+                <div class="course-title">How to Lead a Strong First Week <span class="badge b-teal" style="font-size:10px;margin-left:6px;">Office Manager</span></div>
+                <div class="course-sub">What to expect, what to track, how to give feedback · 4:15 min</div>
+              </div>
+              <span style="color:var(--gray);font-size:16px;transition:transform .2s;" id="ts3-ch">›</span>
+            </div>
+            <div class="course-body" id="ts3">
+              <div class="course-inner">
+                <div class="vthumb"><div class="play">▶</div></div>
+                <div class="cw"><div class="cw-title">What you'll learn</div><div class="cw-text">How to structure Paloma's first few days, what to watch for, how to log tasks in the Portal, and how to give feedback that actually improves performance — without adding to your workload.</div></div>
+                <div style="margin-top:9px;"><button class="btn btn-primary btn-sm">▶ Watch · 4 min</button></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="course">
+            <div class="course-head" onclick="toggleCourse('ts4')">
+              <div class="ci ci-teal">🎯</div>
+              <div class="course-meta">
+                <div class="course-title">Integration Success — Your First 30 Days <span class="badge b-teal" style="font-size:10px;margin-left:6px;">Office Manager</span></div>
+                <div class="course-sub">How to get the most from your first month · 6:22 min</div>
+              </div>
+              <span style="color:var(--gray);font-size:16px;transition:transform .2s;" id="ts4-ch">›</span>
+            </div>
+            <div class="course-body" id="ts4">
+              <div class="course-inner">
+                <div class="vthumb"><div class="play">▶</div></div>
+                <div class="cw"><div class="cw-title">What you'll learn</div><div class="cw-text">Your 30-day check-in framework, how to read your first Impact Report, what to adjust based on real performance data, and how to grow Paloma's responsibilities as she ramps up.</div></div>
+                <div style="margin-top:9px;"><button class="btn btn-primary btn-sm">▶ Watch · 6 min</button></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Final CTA -->
+          <div class="final-cta">
+            <div class="fc-title">🎉 You're all set, Pinegar</div>
+            <div class="fc-text">Your Portal is configured, your goals are live, and Paloma arrives trained and ready. Welcome to Teem.</div>
+            <button class="fc-btn" onclick="alert('Onboarding complete! Your Portal is live.')">Complete Onboarding →</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- Modals -->
+<div class="modal-overlay" id="modal-goals" onclick="closeModal('modal-goals')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal('modal-goals')">✕</button>
+    <div class="modal-title">Your goals in the Portal</div>
+    <div class="modal-sub">Tracks automatically from Paloma's first day — no extra setup.</div>
+    <div style="background:var(--gl);border-radius:var(--rs);padding:13px;border:1px solid var(--gm);">
+      <div style="font-size:10px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.06em;margin-bottom:9px;">This week · Pinegar</div>
+      <div class="mock-kpi">
+        <div class="mock-kpi-item"><div class="mock-kpi-val">94</div><div class="mock-kpi-label">Inbound<br><span style="color:var(--gray);">Goal: 120</span></div></div>
+        <div class="mock-kpi-item"><div class="mock-kpi-val">67</div><div class="mock-kpi-label">Outbound<br><span style="color:var(--gray);">Goal: 80</span></div></div>
+        <div class="mock-kpi-item"><div class="mock-kpi-val">52</div><div class="mock-kpi-label">Verifications<br><span style="color:var(--gray);">Goal: 60</span></div></div>
+      </div>
+      <div class="mock-chart"><div class="mock-bar" style="height:55%"></div><div class="mock-bar" style="height:70%"></div><div class="mock-bar" style="height:45%"></div><div class="mock-bar full" style="height:80%"></div><div class="mock-bar full" style="height:90%"></div><div class="mock-bar" style="height:78%"></div><div class="mock-bar" style="height:65%"></div></div>
+      <div style="font-size:10px;color:var(--gray);text-align:center;margin-top:4px;">Sample data</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-roles" onclick="closeModal('modal-roles')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal('modal-roles')">✕</button>
+    <div class="modal-title">What each role sees in the Portal</div>
+    <div class="modal-sub">Roles control access — everyone sees what they need, nothing they don't.</div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--gl);border-radius:8px;border:1px solid var(--gm);"><div><div style="font-size:13px;font-weight:600;">Owner</div><div style="font-size:11px;color:var(--gray);">Full access — reports, settings, billing, team</div></div><span class="badge b-teal">Full</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--gl);border-radius:8px;border:1px solid var(--gm);"><div><div style="font-size:13px;font-weight:600;">Hiring Manager</div><div style="font-size:11px;color:var(--gray);">Candidate profiles, interview resources</div></div><span class="badge b-blue">Interview</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--gl);border-radius:8px;border:1px solid var(--gm);"><div><div style="font-size:13px;font-weight:600;">Office Manager</div><div style="font-size:11px;color:var(--gray);">Dashboard, TM performance, Portal tracking</div></div><span class="badge b-teal">Operations</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--gl);border-radius:8px;border:1px solid var(--gm);"><div><div style="font-size:13px;font-weight:600;">Tech Manager</div><div style="font-size:11px;color:var(--gray);">Tech setup only — no financial data</div></div><span class="badge b-gray">Limited</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--gl);border-radius:8px;border:1px solid var(--gm);"><div><div style="font-size:13px;font-weight:600;">Viewer</div><div style="font-size:11px;color:var(--gray);">Read-only — dashboard and basic reports</div></div><span class="badge b-gray">View only</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleStep(id) {
+  const el = document.getElementById(id);
+  const wasOpen = el.classList.contains('open');
+  el.classList.toggle('open', !wasOpen);
+  // update sidebar active
+  document.querySelectorAll('.si').forEach(s => s.classList.remove('active'));
+  const map = {'practice-info':1,'interview-goals':2,'tm-started':3};
+  const items = document.querySelectorAll('.si');
+  if(!wasOpen && map[id] !== undefined) items[map[id]].classList.add('active');
+}
+
+function toggleCourse(id) {
+  const body = document.getElementById(id);
+  const ch = document.getElementById(id+'-ch');
+  const open = body.classList.toggle('open');
+  if(ch) ch.style.transform = open ? 'rotate(90deg)' : '';
+}
+
+function openModal(id)  { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function toggleBench()  { const f=document.getElementById('bench-form'); f.style.display=f.style.display==='none'?'block':'none'; }
+
+function copyText(text, el) {
+  navigator.clipboard.writeText(text).catch(()=>{});
+  const btn = el.querySelector('.copy-btn');
+  if(btn){ btn.textContent='✓ Copied'; setTimeout(()=>{ btn.textContent='📋 Copy'; },2000); }
+}
+
+function completeStep(id) {
+  const el = document.getElementById(id);
+  const header = el.querySelector('.step-header');
+  const icon = header.querySelector('.step-icon');
+  const title = header.querySelector('.step-title');
+  const badge = header.querySelector('.badge');
+  icon.className = 'step-icon si-green'; icon.textContent = '✅';
+  if(badge){ badge.className='badge b-green'; badge.textContent='✓ Complete'; }
+  el.classList.remove('open');
+  // open next
+  const next = document.getElementById('tm-started');
+  if(next) next.classList.add('open');
+  // update progress
+  document.querySelector('.pb-fill').style.width = '66%';
+  document.querySelector('.prog-val').textContent = '2/3';
+  document.querySelectorAll('.sp-fill').forEach(f => f.style.width='66%');
+  document.querySelectorAll('.sp-label span:last-child').forEach(s => s.textContent='66%');
+}
+
+// Open practice-info by default (it's done)
+document.addEventListener('DOMContentLoaded', () => {
+  // sidebar highlight on scroll
+  const steps = ['practice-info','interview-goals','tm-started'];
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        document.querySelectorAll('.si').forEach(s=>s.classList.remove('active'));
+        const map={'practice-info':1,'interview-goals':2,'tm-started':3};
+        const items=document.querySelectorAll('.si');
+        if(map[e.target.id]!==undefined) items[map[e.target.id]].classList.add('active');
+      }
+    });
+  },{threshold:.3});
+  steps.forEach(id=>{ const el=document.getElementById(id); if(el) observer.observe(el); });
+});
+</script>
+</body>
+</html>
